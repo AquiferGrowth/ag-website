@@ -6,3 +6,9 @@ compatibility_flags = ["nodejs_compat"]
 [assets]
 directory = "./dist"
 binding = "ASSETS"
+
+# Referral Intro Form (/get-started): who gets every submission.
+# Comma-separated. The mail key itself (RESEND_API_KEY) is a Secret set in the
+# Cloudflare dashboard, never here.
+[vars]
+REFERRAL_NOTIFY_TO = "rich@aquifergrowth.com"

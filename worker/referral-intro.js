@@ -8,7 +8,8 @@
 // Variables and Secrets; add each one as a *Secret* so deploys never wipe it):
 //
 //   RESEND_API_KEY           Resend API key used to send the notification email.
-//   REFERRAL_NOTIFY_TO       Comma-separated addresses that get EVERY submission
+//   REFERRAL_NOTIFY_TO       Set in wrangler.toml, not the dashboard. Comma-separated
+//                            addresses that get EVERY submission
 //                            of this form (e.g. Rich).
 //   REFERRAL_PARTNER_EMAILS  JSON map of referral code -> address(es) that only
 //                            get submissions carrying that code, e.g.
