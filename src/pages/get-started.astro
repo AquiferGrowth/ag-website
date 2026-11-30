@@ -1,0 +1,1046 @@
+---
+import { getEntry } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+// Referral landing page. Reached by shared link only (noindex, not in the sitemap).
+// Partners share /get-started?ref=<code>; the code rides along on every submission.
+
+// Booking link shown after the form. Leave empty to fall back to
+// "our team will reach out within one business day".
+const CALENDLY_URL = 'https://calendly.com/rich-aquifergrowth/30min';
+
+// Where the form posts. Handled by worker/referral-intro.js.
+const FORM_ENDPOINT = '/api/referral-intro';
+const FORM_NAME = 'Referral Intro Form';
+
+// Real client quotes from the testimonials collection, spread across the kinds of work we do
+const proofSlugs = ['helen-yin', 'marc-racette', 'shaya-horowitz'];
+const proof = (await Promise.all(proofSlugs.map((slug) => getEntry('testimonials', slug)))).filter(
+	(t): t is NonNullable<typeof t> => Boolean(t),
+);
+
+const steps = [
+	{ num: '01', title: 'Map', body: 'We map every system, workflow, and manual process across your operations.' },
+	{ num: '02', title: 'Build', body: 'We design and build the operating layer, systems that handle the work.' },
+	{
+		num: '03',
+		title: 'Own',
+		body: 'We own the systems, evolve them as you grow, and continuously find new ways to compound the results.',
+	},
+];
+
+const faqs = [
+	{
+		q: 'What happens on the intro call?',
+		a: "It's a free 30-minute conversation. We ask how your operations run today, where the manual work piles up, and what you'd want off your plate. If we can help, we'll outline how we'd plug in. If we're not the right fit, we'll say so.",
+	},
+	{
+		q: 'What does AquiferGrowth actually do?',
+		a: 'We build your stack so it fits how you actually operate. Tools, integrations, AI agents, and people, mapped to your workflows. Then we own the whole function and run it end to end. Daily, weekly, monthly.',
+	},
+	{
+		q: 'We already have tools. Do we have to switch?',
+		a: "No. We work with your existing tools, connect what isn't talking, and own the function on top of your stack. No migration, no rip-and-replace.",
+	},
+	{
+		q: 'How do you handle our data?',
+		a: 'Everything runs under a signed agreement covering scope, IP ownership, and data security. We disclose the tools we use, including AI, and your data stays yours. We work inside your systems, not around them.',
+	},
+];
+
+const year = new Date().getFullYear();
+---
+
+<Layout
+	title="Get Started | AquiferGrowth"
+	description="Tell us a little about your business and book a free intro call with the AquiferGrowth team."
+	noindex
+>
+	<!-- Logo only: no nav, so the form is the one thing to do on this page -->
+	<header class="gs-top">
+		<div class="container">
+			<div class="gs-top__pill">
+				<img src="/aquifer-logo-v2.png" alt="AquiferGrowth" width="120" height="34" />
+			</div>
+		</div>
+	</header>
+
+	<main>
+		<!-- ═══════════════════════════════════════════ -->
+		<!-- HERO: copy + form card                      -->
+		<!-- ═══════════════════════════════════════════ -->
+		<section class="gs-hero">
+			<div class="gs-hero__blur" aria-hidden="true"></div>
+			<div class="container gs-hero__grid">
+				<div class="gs-copy animate-fade-in">
+					<span class="gs-badge">Referred introduction</span>
+					<h1 class="gs-title">Let's take <span class="text-gradient">ops</span> off your plate</h1>
+					<p class="gs-lead">Someone you trust sent you our way. Tell us a little about your business, then pick a time to talk.</p>
+					<p class="gs-sub">We build your operations stack and run it end to end. Daily, weekly, monthly.</p>
+					<ul class="gs-points">
+						<li>
+							<span class="gs-points__tick" aria-hidden="true"></span>
+							<span><strong>Two-minute form.</strong> A few quick fields, nothing to prepare.</span>
+						</li>
+						<li>
+							<span class="gs-points__tick" aria-hidden="true"></span>
+							<span><strong>Free intro call.</strong> 30 minutes with our team.</span>
+						</li>
+						<li>
+							<span class="gs-points__tick" aria-hidden="true"></span>
+							<span><strong>No obligation.</strong> If we're not the right fit, we'll say so.</span>
+						</li>
+					</ul>
+				</div>
+
+				<div
+					class="gs-card"
+					id="intro-form"
+					data-step="1"
+					data-calendly={CALENDLY_URL}
+					data-endpoint={FORM_ENDPOINT}
+				>
+					<div class="gs-card__progress" aria-hidden="true"><span></span><span></span></div>
+
+					<!-- Step 1: the form -->
+					<div class="gs-step" id="gs-step-1">
+						<p class="gs-step__eyebrow">Step 1 of 2</p>
+						<h2 class="gs-step__title">Tell us about you</h2>
+
+						<form class="gs-form" id="gs-form" name={FORM_NAME} data-name={FORM_NAME} action={FORM_ENDPOINT} method="post">
+							<input type="hidden" name="Referral Code" id="gs-ref" value="none" />
+							<!-- Honeypot: hidden from people, tempting to bots -->
+							<div class="gs-hp" aria-hidden="true">
+								<label for="gs-website">Website</label>
+								<input type="text" id="gs-website" name="website" tabindex="-1" autocomplete="off" />
+							</div>
+
+							<div class="gs-row">
+								<div class="gs-field">
+									<label for="gs-first">First name</label>
+									<input type="text" id="gs-first" name="First Name" autocomplete="given-name" maxlength="80" required />
+								</div>
+								<div class="gs-field">
+									<label for="gs-last">Last name</label>
+									<input type="text" id="gs-last" name="Last Name" autocomplete="family-name" maxlength="80" required />
+								</div>
+							</div>
+							<div class="gs-field">
+								<label for="gs-email">Work email</label>
+								<input type="email" id="gs-email" name="Email" autocomplete="email" inputmode="email" maxlength="160" required />
+							</div>
+							<div class="gs-row">
+								<div class="gs-field">
+									<label for="gs-phone">Phone</label>
+									<input type="tel" id="gs-phone" name="Phone" autocomplete="tel" inputmode="tel" maxlength="40" minlength="7" required />
+								</div>
+								<div class="gs-field">
+									<label for="gs-company">Company</label>
+									<input type="text" id="gs-company" name="Company" autocomplete="organization" maxlength="160" required />
+								</div>
+							</div>
+							<div class="gs-field">
+								<label for="gs-message">What would you like help with? <span class="gs-optional">Optional</span></label>
+								<textarea id="gs-message" name="Message" rows="3" maxlength="2000"></textarea>
+							</div>
+
+							<label class="gs-consent" for="gs-consent">
+								<input type="checkbox" id="gs-consent" name="Consent" required />
+								<span>I agree to be contacted by AquiferGrowth about this request.</span>
+							</label>
+
+							<div class="gs-error" id="gs-error" role="alert" hidden>
+								<p>We couldn't send your details just now. Please try again.</p>
+								<button type="button" class="gs-error__skip" id="gs-skip">Or go straight to picking a time</button>
+							</div>
+
+							<button type="submit" class="gs-btn" id="gs-submit">
+								<span class="gs-btn__label">Continue to booking</span>
+								<span class="gs-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+							</button>
+							<p class="gs-form__note">Next: pick a time for your free intro call.</p>
+						</form>
+					</div>
+
+					<!-- Step 2: booking (or the fallback message when no calendar link is set) -->
+					<div class="gs-step" id="gs-step-2" hidden>
+						<p class="gs-step__eyebrow">Step 2 of 2</p>
+						<h2 class="gs-step__title" id="gs-thanks" tabindex="-1">Thanks. Pick a time.</h2>
+						<p class="gs-step__sub" id="gs-thanks-sub">Your details are in. Choose a slot for your free 30-minute intro call.</p>
+						<div class="gs-cal" id="gs-cal"></div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ═══════════════════════════════════════════ -->
+		<!-- SOCIAL PROOF                                -->
+		<!-- ═══════════════════════════════════════════ -->
+		<section class="gs-section">
+			<div class="container">
+				<div class="gs-intro">
+					<h2 class="gs-h2">Trusted by modern <span class="text-gradient">operators</span></h2>
+					<p class="gs-intro__sub">What it's like once we're plugged in.</p>
+				</div>
+				<div class="gs-proof">
+					{proof.map((t) => (
+						<figure class="gs-quote">
+							<blockquote>"{t.data.quote.trim()}"</blockquote>
+							<figcaption>
+								<strong>{t.data.author}</strong>
+								<span>{[t.data.role, t.data.company].filter(Boolean).join(' · ')}</span>
+							</figcaption>
+						</figure>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<!-- ═══════════════════════════════════════════ -->
+		<!-- HOW WE WORK                                 -->
+		<!-- ═══════════════════════════════════════════ -->
+		<section class="gs-section">
+			<div class="container">
+				<div class="gs-sheet">
+					<div class="gs-intro">
+						<h2 class="gs-h2">Map, build, <span class="text-gradient">own</span></h2>
+						<p class="gs-intro__sub">How we take ops off your plate.</p>
+					</div>
+					<div class="gs-steps">
+						{steps.map((s) => (
+							<div class="gs-stepcard">
+								<div class="gs-stepcard__num">{s.num}</div>
+								<h3 class="gs-stepcard__title">{s.title}</h3>
+								<p class="gs-stepcard__body">{s.body}</p>
+							</div>
+						))}
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<!-- ═══════════════════════════════════════════ -->
+		<!-- FAQ                                         -->
+		<!-- ═══════════════════════════════════════════ -->
+		<section class="gs-section">
+			<div class="container">
+				<div class="gs-intro">
+					<h2 class="gs-h2">Common <span class="text-gradient">questions</span></h2>
+				</div>
+				<div class="gs-faq">
+					{faqs.map((f) => (
+						<details class="gs-faq__item">
+							<summary class="gs-faq__q">{f.q}</summary>
+							<div class="gs-faq__a">{f.a}</div>
+						</details>
+					))}
+				</div>
+			</div>
+		</section>
+
+		<!-- ═══════════════════════════════════════════ -->
+		<!-- CLOSING: one button, back up to the form    -->
+		<!-- ═══════════════════════════════════════════ -->
+		<section class="gs-close">
+			<div class="container">
+				<div class="gs-close__band">
+					<h2 class="gs-close__title">Ready when <span class="text-gradient">you are</span></h2>
+					<p class="gs-close__sub">Two minutes now. A free call when it suits you.</p>
+					<a href="#intro-form" class="gs-btn gs-btn--lg" id="gs-back-to-form">
+						<span class="gs-btn__label">Start the form</span>
+						<span class="gs-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+					</a>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer class="gs-footer">
+		<div class="container gs-footer__inner">
+			<img src="/aquifer-logo.png" alt="AquiferGrowth" width="99" height="28" />
+			<p>Copyright © AquiferGrowth Inc. {year}</p>
+		</div>
+	</footer>
+</Layout>
+
+<script>
+	const card = document.getElementById('intro-form') as HTMLElement;
+	const form = document.getElementById('gs-form') as HTMLFormElement;
+	const step1 = document.getElementById('gs-step-1') as HTMLElement;
+	const step2 = document.getElementById('gs-step-2') as HTMLElement;
+	const refInput = document.getElementById('gs-ref') as HTMLInputElement;
+	const submitBtn = document.getElementById('gs-submit') as HTMLButtonElement;
+	const submitLabel = submitBtn.querySelector('.gs-btn__label') as HTMLElement;
+	const errorBox = document.getElementById('gs-error') as HTMLElement;
+	const skipBtn = document.getElementById('gs-skip') as HTMLButtonElement;
+	const thanks = document.getElementById('gs-thanks') as HTMLElement;
+	const thanksSub = document.getElementById('gs-thanks-sub') as HTMLElement;
+	const cal = document.getElementById('gs-cal') as HTMLElement;
+
+	const calendlyUrl = card.dataset.calendly ?? '';
+	const endpoint = card.dataset.endpoint ?? '/api/referral-intro';
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// ── Referral code: ?ref= first, then ?utm_source=, kept for the browser session ──
+	const STORAGE_KEY = 'ag_referral_code';
+	const cleanCode = (value: string | null) =>
+		(value ?? '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 64);
+
+	function resolveReferralCode() {
+		const params = new URLSearchParams(window.location.search);
+		const fromUrl = cleanCode(params.get('ref')) || cleanCode(params.get('utm_source'));
+		try {
+			if (fromUrl) {
+				sessionStorage.setItem(STORAGE_KEY, fromUrl);
+				return fromUrl;
+			}
+			return cleanCode(sessionStorage.getItem(STORAGE_KEY)) || 'none';
+		} catch {
+			// Storage blocked (private mode, strict settings): the URL value still works
+			return fromUrl || 'none';
+		}
+	}
+
+	const referralCode = resolveReferralCode();
+	refInput.value = referralCode;
+
+	const field = (id: string) => (document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement).value.trim();
+
+	// ── Step 2: booking calendar, or the fallback message when no link is configured ──
+	function showBooking() {
+		const first = field('gs-first');
+		const last = field('gs-last');
+		const email = field('gs-email');
+
+		step1.hidden = true;
+		step2.hidden = false;
+		card.dataset.step = '2';
+
+		if (calendlyUrl) {
+			thanks.textContent = first ? `Thanks, ${first}. Pick a time.` : 'Thanks. Pick a time.';
+			const url = new URL(calendlyUrl);
+			const set = (key: string, value: string) => value && url.searchParams.set(key, value);
+			set('embed_domain', window.location.hostname);
+			set('embed_type', 'Inline');
+			set('hide_gdpr_banner', '1');
+			set('hide_event_type_details', '1');
+			set('hide_landing_page_details', '1');
+			set('primary_color', 'FF4D6D');
+			set('name', `${first} ${last}`.trim());
+			set('email', email);
+			set('utm_source', referralCode);
+
+			const frame = document.createElement('iframe');
+			frame.src = url.toString();
+			frame.title = 'Pick a time for your intro call';
+			frame.loading = 'eager';
+			cal.replaceChildren(frame);
+		} else {
+			thanks.textContent = first ? `Thanks, ${first}. You're all set.` : "Thanks. You're all set.";
+			thanksSub.textContent = 'Our team will reach out within one business day.';
+			cal.hidden = true;
+		}
+
+		// Bring the card to the top of the screen so the calendar isn't cut off
+		card.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+		thanks.focus({ preventScroll: true });
+	}
+
+	// Calendly tells the parent page when a slot is booked
+	window.addEventListener('message', (event) => {
+		if (event.origin !== 'https://calendly.com') return;
+		if (event.data?.event === 'calendly.event_scheduled') {
+			thanks.textContent = "You're booked.";
+			thanksSub.textContent = 'A calendar invite is on its way to your inbox.';
+		}
+	});
+
+	// ── Step 1: submit ──
+	form.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		errorBox.hidden = true;
+		submitBtn.disabled = true;
+		submitLabel.textContent = 'Sending';
+
+		const payload = {
+			form: form.name,
+			firstName: field('gs-first'),
+			lastName: field('gs-last'),
+			email: field('gs-email'),
+			phone: field('gs-phone'),
+			company: field('gs-company'),
+			message: field('gs-message'),
+			consent: (document.getElementById('gs-consent') as HTMLInputElement).checked,
+			referralCode,
+			website: field('gs-website'),
+			pageUrl: window.location.href,
+		};
+
+		try {
+			const response = await fetch(endpoint, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(payload),
+			});
+			if (!response.ok) throw new Error(`Form endpoint responded ${response.status}`);
+			showBooking();
+		} catch (error) {
+			console.error(error);
+			errorBox.hidden = false;
+			skipBtn.hidden = !calendlyUrl;
+			submitBtn.disabled = false;
+			submitLabel.textContent = 'Try again';
+		}
+	});
+
+	// If saving fails twice over, the visitor can still book: Calendly carries name, email and the code
+	skipBtn.addEventListener('click', showBooking);
+
+	// Closing button: jump back up and put the cursor in the first field
+	document.getElementById('gs-back-to-form')?.addEventListener('click', (event) => {
+		event.preventDefault();
+		card.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+		if (!step1.hidden) (document.getElementById('gs-first') as HTMLInputElement).focus({ preventScroll: true });
+	});
+</script>
+
+<style>
+	/* `clip`, not `hidden`: hidden would turn <main> into a nested scroll container */
+	main { overflow-x: clip; }
+
+	.text-gradient {
+		background: linear-gradient(135deg, var(--accent-primary), var(--accent-orange));
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
+		color: transparent;
+	}
+
+	/* ══════ TOP BAR ══════ */
+	/* Not fixed like the main nav: after submit the card scrolls to the very top */
+	.gs-top {
+		position: absolute;
+		top: 1rem;
+		left: 0;
+		right: 0;
+		z-index: 10;
+	}
+	.gs-top__pill {
+		display: inline-flex;
+		align-items: center;
+		background: var(--bg-secondary);
+		border: 1px solid var(--border-color);
+		border-radius: var(--radius-pill);
+		padding: 0.7rem 1.6rem;
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+	}
+	.gs-top__pill img {
+		height: 34px;
+		width: auto;
+		border-radius: 0;
+	}
+
+	/* ══════ HERO ══════ */
+	.gs-hero {
+		position: relative;
+		padding: 2.5rem 0 3.5rem;
+	}
+	.gs-hero__blur {
+		position: absolute;
+		top: -220px;
+		left: -180px;
+		width: 560px;
+		height: 560px;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(255, 77, 109, 0.16), rgba(255, 77, 109, 0) 65%);
+		filter: blur(60px);
+		pointer-events: none;
+	}
+	.gs-hero__grid {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+		gap: 3.5rem;
+		align-items: start;
+	}
+	.gs-copy {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 1.25rem;
+		padding-top: 2.25rem;
+	}
+	.gs-badge {
+		background: var(--bg-dark);
+		color: #fff;
+		padding: 0.5rem 1.25rem;
+		border-radius: var(--radius-pill);
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+	}
+	.gs-title {
+		font-family: var(--font-display);
+		font-weight: 850;
+		font-size: clamp(2.3rem, 4.9vw, 4rem);
+		line-height: 1.02;
+		letter-spacing: -0.04em;
+		text-transform: uppercase;
+		margin: 0;
+		text-wrap: balance;
+	}
+	.gs-lead {
+		font-size: clamp(1.08rem, 1.5vw, 1.25rem);
+		line-height: 1.5;
+		color: var(--text-primary);
+		max-width: 520px;
+		margin: 0;
+	}
+	.gs-sub {
+		font-size: 1rem;
+		line-height: 1.6;
+		color: var(--text-secondary);
+		max-width: 520px;
+		margin: -0.5rem 0 0;
+	}
+	.gs-points {
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 0.6rem;
+		margin: 0.5rem 0 0;
+		padding: 0;
+		width: 100%;
+		max-width: 520px;
+	}
+	.gs-points li {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.75rem;
+		background: #fdfcf9;
+		border: 1px solid rgba(0, 0, 0, 0.06);
+		border-left: 3px solid var(--accent-primary);
+		border-radius: 12px;
+		padding: 0.8rem 1rem;
+		font-size: 0.95rem;
+		line-height: 1.45;
+		color: var(--text-secondary);
+	}
+	.gs-points strong {
+		color: var(--text-primary);
+		font-weight: 800;
+	}
+	.gs-points__tick {
+		flex-shrink: 0;
+		width: 7px;
+		height: 12px;
+		margin: 0.2rem 0.2rem 0 0.15rem;
+		border-right: 2.5px solid var(--accent-primary);
+		border-bottom: 2.5px solid var(--accent-primary);
+		transform: rotate(45deg);
+	}
+
+	/* ══════ FORM CARD ══════ */
+	/* Framed like the site's offset-shadow buttons: it is the one thing to act on */
+	.gs-card {
+		background: var(--bg-secondary);
+		border: 2px solid var(--bg-dark);
+		border-radius: 22px;
+		box-shadow: 8px 8px 0 var(--bg-dark);
+		padding: 1.5rem 1.6rem 1.6rem;
+		margin-right: 8px;
+		scroll-margin-top: 1rem;
+		overflow: hidden;
+	}
+	.gs-card__progress {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 6px;
+		margin-bottom: 1.1rem;
+	}
+	.gs-card__progress span {
+		height: 5px;
+		border-radius: 999px;
+		background: rgba(0, 0, 0, 0.1);
+	}
+	.gs-card__progress span:first-child,
+	.gs-card[data-step="2"] .gs-card__progress span {
+		background: var(--accent-primary);
+	}
+	.gs-step[hidden] { display: none; }
+	.gs-step__eyebrow {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent-primary);
+		margin: 0 0 0.35rem;
+	}
+	.gs-step__title {
+		font-family: var(--font-display);
+		font-weight: 850;
+		font-size: 1.55rem;
+		line-height: 1.1;
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+		margin: 0 0 1.1rem;
+		outline: none;
+	}
+	.gs-step__sub {
+		font-size: 0.95rem;
+		line-height: 1.5;
+		color: var(--text-secondary);
+		margin: -0.6rem 0 1.1rem;
+	}
+
+	.gs-form {
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+	}
+	.gs-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+	.gs-field {
+		display: flex;
+		flex-direction: column;
+		gap: 0.3rem;
+		min-width: 0;
+	}
+	.gs-field label {
+		font-size: 0.8rem;
+		font-weight: 700;
+		color: var(--text-primary);
+	}
+	.gs-optional {
+		font-weight: 400;
+		color: #888;
+		margin-left: 0.25rem;
+	}
+	.gs-field input,
+	.gs-field textarea {
+		width: 100%;
+		font-family: var(--font-sans);
+		font-size: 1rem; /* 16px keeps iOS from zooming on focus */
+		line-height: 1.4;
+		color: var(--text-primary);
+		background: #fdfcf9;
+		border: 1.5px solid rgba(0, 0, 0, 0.16);
+		border-radius: 10px;
+		padding: 0.65rem 0.8rem;
+		transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+	}
+	.gs-field textarea {
+		resize: vertical;
+		min-height: 4.6rem;
+	}
+	.gs-field input:hover,
+	.gs-field textarea:hover { border-color: rgba(0, 0, 0, 0.3); }
+	.gs-field input:focus-visible,
+	.gs-field textarea:focus-visible {
+		outline: none;
+		border-color: var(--accent-primary);
+		box-shadow: 0 0 0 3px var(--accent-glow);
+		background: #fff;
+	}
+	.gs-hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	.gs-consent {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.6rem;
+		font-size: 0.86rem;
+		line-height: 1.45;
+		color: var(--text-secondary);
+		cursor: pointer;
+		margin-top: 0.1rem;
+	}
+	.gs-consent input {
+		flex-shrink: 0;
+		width: 18px;
+		height: 18px;
+		margin-top: 0.1rem;
+		accent-color: var(--accent-primary);
+		cursor: pointer;
+	}
+	.gs-error {
+		background: rgba(239, 68, 68, 0.08);
+		border: 1px solid rgba(239, 68, 68, 0.35);
+		border-radius: 10px;
+		padding: 0.7rem 0.85rem;
+		font-size: 0.88rem;
+		line-height: 1.45;
+		color: #7f1d1d;
+	}
+	.gs-error[hidden] { display: none; }
+	.gs-error__skip {
+		background: none;
+		border: none;
+		padding: 0;
+		margin-top: 0.25rem;
+		font: inherit;
+		font-weight: 700;
+		color: #7f1d1d;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	.gs-form__note {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		color: #888;
+		text-align: center;
+		margin: 0.1rem 0 0;
+	}
+
+	/* ══════ BUTTON ══════ */
+	.gs-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.7rem;
+		background: #FF7A7A;
+		color: #1A1A1A;
+		padding: 0.95rem 1.5rem;
+		border: 2px solid #000;
+		border-radius: 999px;
+		font-family: var(--font-display);
+		font-weight: 800;
+		font-size: 1rem;
+		text-decoration: none;
+		box-shadow: 4px 4px 0 #000;
+		cursor: pointer;
+		margin: 0.35rem 4px 0 0;
+		transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+		            box-shadow 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+		            background var(--transition-fast);
+	}
+	.gs-btn:hover {
+		transform: translate(-2px, -2px);
+		box-shadow: 6px 6px 0 #000;
+		background: #ff9d9d;
+	}
+	.gs-btn:active {
+		transform: translate(0, 0);
+		box-shadow: 0 0 0 #000;
+	}
+	.gs-btn:focus-visible {
+		outline: 3px solid var(--accent-primary);
+		outline-offset: 3px;
+	}
+	.gs-btn:disabled {
+		cursor: progress;
+		opacity: 0.7;
+		transform: none;
+		box-shadow: 4px 4px 0 #000;
+	}
+	.gs-btn--lg {
+		font-size: 1.05rem;
+		padding: 1.05rem 1.9rem;
+		margin: 0;
+	}
+	.gs-dots {
+		display: inline-flex;
+		gap: 3px;
+		align-items: center;
+	}
+	.gs-dots span {
+		width: 4px;
+		height: 4px;
+		border-radius: 50%;
+		background: #1A1A1A;
+		animation: gs-dot 1.4s infinite ease-in-out both;
+	}
+	.gs-dots span:nth-child(1) { animation-delay: -0.32s; }
+	.gs-dots span:nth-child(2) { animation-delay: -0.16s; }
+	@keyframes gs-dot {
+		0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+		40% { transform: scale(1); opacity: 1; }
+	}
+
+	/* ══════ CALENDAR ══════ */
+	/* Bleeds to the card edges; the transparent background stops a grey box showing behind it */
+	.gs-cal {
+		margin: 0 -1.6rem -1.6rem;
+		border-top: 1px solid rgba(0, 0, 0, 0.08);
+		background: transparent;
+	}
+	.gs-cal[hidden] { display: none; }
+	.gs-cal :global(iframe) {
+		display: block;
+		width: 100%;
+		height: 560px;
+		border: 0;
+		background: transparent;
+	}
+
+	/* ══════ SECTIONS ══════ */
+	.gs-section { padding: 2.5rem 0; }
+	.gs-sheet {
+		background: #F3F0E9;
+		border-radius: 44px;
+		padding: 3.25rem 2.5rem;
+	}
+	.gs-intro {
+		max-width: 780px;
+		margin: 0 auto 2.25rem;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+	.gs-h2 {
+		font-family: var(--font-display);
+		font-weight: 850;
+		font-size: clamp(1.9rem, 3.6vw, 3rem);
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+		margin: 0;
+		text-wrap: balance;
+	}
+	.gs-intro__sub {
+		font-size: clamp(1rem, 1.3vw, 1.15rem);
+		line-height: 1.6;
+		color: var(--text-secondary);
+		margin: 0;
+	}
+
+	/* Social proof */
+	.gs-proof {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.1rem;
+	}
+	.gs-quote {
+		background: var(--bg-secondary);
+		border: 1.5px solid #e5e7eb;
+		border-radius: 20px;
+		padding: 1.6rem;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.gs-quote blockquote {
+		font-size: 0.95rem;
+		line-height: 1.65;
+		color: #374151;
+		margin: 0;
+		flex: 1;
+	}
+	.gs-quote figcaption {
+		display: flex;
+		flex-direction: column;
+		gap: 0.1rem;
+		padding-top: 0.85rem;
+		border-top: 1px solid #f3f4f6;
+		font-size: 0.82rem;
+		color: #6b7280;
+	}
+	.gs-quote figcaption strong {
+		font-size: 0.95rem;
+		font-weight: 800;
+		color: var(--text-primary);
+	}
+
+	/* How we work */
+	.gs-steps {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.1rem;
+	}
+	.gs-stepcard {
+		background: #fdfcf9;
+		border: 1px solid rgba(0, 0, 0, 0.06);
+		border-top: 3px solid var(--accent-primary);
+		border-radius: 16px;
+		padding: 1.6rem 1.5rem;
+	}
+	.gs-stepcard__num {
+		font-size: 0.72rem;
+		font-weight: 800;
+		letter-spacing: 0.14em;
+		color: var(--accent-primary);
+		margin-bottom: 0.5rem;
+	}
+	.gs-stepcard__title {
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		margin: 0 0 0.5rem;
+	}
+	.gs-stepcard__body {
+		font-size: 0.92rem;
+		line-height: 1.6;
+		color: #555;
+		margin: 0;
+	}
+
+	/* FAQ */
+	.gs-faq {
+		max-width: 820px;
+		margin: 0 auto;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+	.gs-faq__item {
+		background: #fdfcf9;
+		border: 1px solid rgba(0, 0, 0, 0.06);
+		border-radius: 14px;
+		overflow: hidden;
+		transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	}
+	.gs-faq__item[open] {
+		border-color: rgba(0, 0, 0, 0.12);
+		box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+	}
+	.gs-faq__q {
+		list-style: none;
+		cursor: pointer;
+		padding: 1.1rem 1.4rem;
+		font-family: var(--font-display);
+		font-size: 1.02rem;
+		font-weight: 700;
+		line-height: 1.35;
+		letter-spacing: -0.01em;
+		color: #1a1a1a;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+	}
+	.gs-faq__q::-webkit-details-marker { display: none; }
+	.gs-faq__q::after {
+		content: '';
+		flex-shrink: 0;
+		width: 12px;
+		height: 12px;
+		border-right: 2px solid var(--accent-primary);
+		border-bottom: 2px solid var(--accent-primary);
+		transform: rotate(45deg);
+		transition: transform 0.2s ease;
+		margin-bottom: 4px;
+	}
+	.gs-faq__item[open] .gs-faq__q::after {
+		transform: rotate(-135deg);
+		margin-bottom: 0;
+		margin-top: 4px;
+	}
+	.gs-faq__q:focus-visible {
+		outline: 2px solid var(--accent-primary);
+		outline-offset: -2px;
+		border-radius: 14px;
+	}
+	.gs-faq__a {
+		padding: 0 1.4rem 1.25rem;
+		font-size: 0.95rem;
+		line-height: 1.6;
+		color: #555;
+	}
+
+	/* ══════ CLOSING ══════ */
+	.gs-close { padding: 2.5rem 0 1rem; }
+	.gs-close__band {
+		background: var(--bg-dark);
+		border-radius: 44px;
+		padding: 4rem 2rem;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 1rem;
+	}
+	.gs-close__title {
+		font-family: var(--font-display);
+		font-weight: 850;
+		font-size: clamp(1.8rem, 3.6vw, 3rem);
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		text-transform: uppercase;
+		color: var(--text-on-dark);
+		margin: 0;
+	}
+	.gs-close__sub {
+		font-size: clamp(1rem, 1.3vw, 1.15rem);
+		line-height: 1.6;
+		color: rgba(249, 247, 242, 0.7);
+		margin: 0 0 0.5rem;
+	}
+	.gs-close .gs-btn {
+		border-color: #000;
+		box-shadow: 4px 4px 0 rgba(249, 247, 242, 0.9);
+	}
+	.gs-close .gs-btn:hover { box-shadow: 6px 6px 0 rgba(249, 247, 242, 0.9); }
+
+	/* ══════ FOOTER ══════ */
+	.gs-footer { padding: 3rem 0 2rem; }
+	.gs-footer__inner {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		padding-top: 1.5rem;
+		border-top: 1px solid rgba(0, 0, 0, 0.08);
+		font-size: 0.85rem;
+		color: var(--text-secondary);
+	}
+	.gs-footer__inner img {
+		height: 28px;
+		width: auto;
+		opacity: 0.85;
+		border-radius: 0;
+	}
+
+	/* ══════ RESPONSIVE ══════ */
+	/* Tablet and below: the form stacks under the copy */
+	@media (max-width: 980px) {
+		.gs-hero { padding: 1.5rem 0 2.5rem; }
+		.gs-hero__grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2rem;
+		}
+		.gs-copy { padding-top: 1rem; }
+		.gs-card {
+			max-width: 620px;
+			width: 100%;
+			justify-self: center;
+		}
+		.gs-lead, .gs-sub, .gs-points { max-width: 620px; }
+		.gs-proof, .gs-steps { grid-template-columns: minmax(0, 1fr); max-width: 620px; margin-inline: auto; }
+	}
+	@media (max-width: 720px) {
+		.gs-top__pill { padding: 0.6rem 1.2rem; }
+		.gs-top__pill img { height: 30px; }
+		.gs-card {
+			padding: 1.2rem 1.1rem 1.25rem;
+			border-radius: 18px;
+			box-shadow: 5px 5px 0 var(--bg-dark);
+			margin-right: 5px;
+			width: auto;
+		}
+		.gs-cal { margin: 0 -1.1rem -1.25rem; }
+		.gs-step__title { font-size: 1.35rem; }
+		.gs-sheet { padding: 2.25rem 1rem; border-radius: 28px; }
+		.gs-close__band { padding: 3rem 1.25rem; border-radius: 28px; }
+		.gs-faq__q { font-size: 0.95rem; padding: 0.95rem 1.1rem; }
+		.gs-faq__a { padding: 0 1.1rem 1.1rem; font-size: 0.9rem; }
+		.gs-footer__inner { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+	}
+	@media (max-width: 400px) {
+		.gs-row { grid-template-columns: minmax(0, 1fr); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.gs-dots span { animation: none; opacity: 1; }
+		.gs-btn { transition: none; }
+	}
+</style>

@@ -60,3 +60,22 @@ Check out [our documentation](https://docs.astro.build) or jump into our [Discor
 ## Credit
 
 This theme is based off of the lovely [Bear Blog](https://github.com/HermanMartinus/bearblog/).
+
+## Referral landing page (`/get-started`)
+
+A link-only page for referred prospects: a short form, then Rich's Calendly. It is `noindex` and not in the sitemap.
+
+- **Partner links:** `https://www.aquifergrowth.com/get-started?ref=<code>`. The code is read from `ref` (or `utm_source`), kept for the browser session, sent with the submission as "Referral Code", and passed to Calendly as `utm_source`. No code means `none`. A new partner only needs a new code.
+- **Page:** `src/pages/get-started.astro`. The Calendly link is the `CALENDLY_URL` constant at the top; set it to an empty string and step 2 falls back to "our team will reach out within one business day".
+- **Form backend:** the site is static, so the form posts to `/api/referral-intro`, handled by `worker/referral-intro.js`. Submissions are emailed with the subject prefix `[Referral Intro Form]`.
+- **Configuration:** in Cloudflare, open the `ag-website-git` Worker, then Settings, then Variables and Secrets. Add each of these as a Secret so a deploy never wipes it.
+
+| Name | Required | What it does |
+|---|---|---|
+| `RESEND_API_KEY` | yes | Sends the notification email through Resend. |
+| `REFERRAL_NOTIFY_TO` | yes | Comma-separated addresses that get every submission. |
+| `REFERRAL_PARTNER_EMAILS` | no | JSON map of code to address, e.g. `{"jay":"jay@example.com"}`. A partner only gets submissions carrying their own code. |
+| `REFERRAL_FROM_EMAIL` | no | Sender on a domain verified in Resend. Defaults to `AquiferGrowth Referrals <referrals@aquifergrowth.com>`. |
+| `REFERRAL_WEBHOOK_URL` | no | Also posts each submission as JSON, for a Zapier, Make or Google Sheet log. |
+
+Until `RESEND_API_KEY` and `REFERRAL_NOTIFY_TO` (or the webhook) are set, the form shows an error and offers the visitor the calendar directly.
