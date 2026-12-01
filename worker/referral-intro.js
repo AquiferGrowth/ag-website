@@ -199,5 +199,12 @@ export async function handleReferralIntro(request, env) {
 	// Nothing was delivered. Log the lead so it can be recovered from Workers Logs.
 	console.error(`referral-intro: UNDELIVERED submission ${JSON.stringify({ submittedAt, ...submission })}`);
 	const configured = results.some((r) => r.configured);
-	return json(configured ? 502 : 503, { ok: false, error: configured ? 'delivery_failed' : 'not_configured' });
+	if (configured) return json(502, { ok: false, error: 'delivery_failed' });
+
+	// Name the settings this deployment cannot see (names only, never values), so a
+	// half-finished setup can be diagnosed from the response.
+	const missingSettings = [];
+	if (!env.RESEND_API_KEY) missingSettings.push('RESEND_API_KEY');
+	if (splitEmails(env.REFERRAL_NOTIFY_TO).length === 0) missingSettings.push('REFERRAL_NOTIFY_TO');
+	return json(503, { ok: false, error: 'not_configured', missing: missingSettings });
 }
