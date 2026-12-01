@@ -16,8 +16,8 @@
 //                            {"jay":"jay@example.com"}. Optional.
 //   REFERRAL_FROM_EMAIL      Sender, on a domain verified in Resend. Optional,
 //                            defaults to DEFAULT_FROM below.
-//   REFERRAL_WEBHOOK_URL     Optional. Receives the submission as JSON too
-//                            (Zapier / Make / a Google Sheet log).
+//   REFERRAL_WEBHOOK_URL     Optional. Web app URL of integrations/referral-log.gs,
+//                            which adds each submission to the leads Google Sheet
 
 export const FORM_NAME = 'Referral Intro Form';
 const DEFAULT_FROM = 'AquiferGrowth Referrals <referrals@aquifergrowth.com>';
@@ -130,6 +130,7 @@ async function sendWebhook(env, s, submittedAt) {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
 		body: JSON.stringify({
+			site: 'AquiferGrowth',
 			form: FORM_NAME,
 			submittedAt,
 			'Referral Code': s.referralCode,
@@ -143,8 +144,12 @@ async function sendWebhook(env, s, submittedAt) {
 			Page: s.pageUrl,
 		}),
 	});
-	if (!res.ok) console.error(`referral-intro: webhook responded ${res.status}`);
-	return { configured: true, ok: res.ok };
+	// The lead-log script always answers 200 and reports failure in its JSON body,
+	// so read the body as well as the status.
+	const result = await res.json().catch(() => null);
+	const ok = res.ok && result?.ok !== false;
+	if (!ok) console.error(`referral-intro: webhook responded ${res.status} ${JSON.stringify(result)}`);
+	return { configured: true, ok };
 }
 
 export async function handleReferralIntro(request, env) {
@@ -192,8 +197,11 @@ export async function handleReferralIntro(request, env) {
 	);
 
 	if (results.some((r) => r.ok)) {
-		console.log(`referral-intro: delivered (ref: ${submission.referralCode})`);
-		return json(200, { ok: true });
+		// Report each channel so a broken email or sheet hookup shows up in a test.
+		const status = (r) => (r.ok ? 'ok' : r.configured ? 'failed' : 'off');
+		const [email, sheet] = results.map(status);
+		console.log(`referral-intro: delivered (ref: ${submission.referralCode}, email: ${email}, sheet: ${sheet})`);
+		return json(200, { ok: true, email, sheet });
 	}
 
 	// Nothing was delivered. Log the lead so it can be recovered from Workers Logs.

@@ -76,6 +76,10 @@ A link-only page for referred prospects: a short form, then Rich's Calendly. It 
 | `REFERRAL_NOTIFY_TO` | set in `wrangler.toml` | Comma-separated addresses that get every submission. Currently Rich. |
 | `REFERRAL_PARTNER_EMAILS` | no | JSON map of code to address, e.g. `{"jay":"jay@example.com"}`. A partner only gets submissions carrying their own code. |
 | `REFERRAL_FROM_EMAIL` | no | Sender on a domain verified in Resend. Defaults to `AquiferGrowth Referrals <referrals@aquifergrowth.com>`. |
-| `REFERRAL_WEBHOOK_URL` | no | Also posts each submission as JSON, for a Zapier, Make or Google Sheet log. |
+| `REFERRAL_WEBHOOK_URL` | no | The web app URL of the lead log script. Each submission is added as a row on the AquiferGrowth tab of the "Aquifer Referral Leads" Google Sheet. |
 
 Until `RESEND_API_KEY` (or the webhook) is set, the form shows an error and offers the visitor the calendar directly.
+
+**Lead log.** `integrations/referral-log.gs` is the Google Apps Script behind the sheet. It is pasted into the sheet under Extensions, then Apps Script, and deployed as a web app (execute as you, access for anyone). The AquiferCFO Webflow site posts to the same URL and lands on its own tab. After editing the script, create a new deployment version or the old code keeps running.
+
+A successful submission answers with the state of each channel, for example `{"ok":true,"email":"ok","sheet":"ok"}`. `off` means that channel is not configured and `failed` means it was tried and did not work.
