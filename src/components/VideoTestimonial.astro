@@ -1,0 +1,306 @@
+---
+import { aspectOf, parseVideoSource, type VideoTestimonialEntry } from '../lib/videoTestimonials';
+
+interface Props {
+	entry: VideoTestimonialEntry;
+	/** band = the dark feature block, card = a light card for grids of several videos */
+	variant?: 'band' | 'card';
+}
+
+const { entry, variant = 'band' } = Astro.props;
+
+const source = parseVideoSource(entry.video);
+const { ratio, portrait } = aspectOf(entry);
+const poster = entry.poster || (source.kind === 'youtube' ? source.thumbnail : undefined);
+const attribution = [entry.role, entry.company].filter(Boolean).join(' · ');
+const playLabel = `Play video: ${entry.name}${entry.company ? `, ${entry.company}` : ''}`;
+---
+
+<figure class={`vt vt--${variant} ${portrait ? 'vt--portrait' : ''}`} data-vt data-kind={source.kind}>
+	<div class="vt__media" style={`aspect-ratio: ${ratio}`}>
+		{source.kind === 'file' ? (
+			<>
+				{/* Works with plain browser controls if scripts are off; the script swaps in the branded play button */}
+				<video
+					class="vt__video"
+					src={source.src}
+					poster={poster}
+					preload={poster ? 'none' : 'metadata'}
+					controls
+					playsinline
+				>
+					{entry.captions && <track kind="captions" src={entry.captions} srclang="en" label="English" default />}
+				</video>
+				<button type="button" class="vt__play" aria-label={playLabel} hidden>
+					<span class="vt__play-icon" aria-hidden="true"></span>
+				</button>
+			</>
+		) : (
+			/* Nothing is loaded from YouTube or Vimeo until the visitor presses play */
+			<a class="vt__play vt__play--embed" href={source.watch} target="_blank" rel="noopener" aria-label={playLabel} data-embed={source.embed}>
+				{poster && <img class="vt__poster" src={poster} alt="" loading="lazy" decoding="async" />}
+				<span class="vt__play-icon" aria-hidden="true"></span>
+			</a>
+		)}
+		{entry.duration && <span class="vt__duration">{entry.duration}</span>}
+	</div>
+
+	<figcaption class="vt__body">
+		<span class="vt__eyebrow">Video testimonial</span>
+		<blockquote class="vt__quote">"{entry.quote}"</blockquote>
+		<div class="vt__who">
+			<strong>{entry.name}</strong>
+			{attribution && <span>{attribution}</span>}
+		</div>
+	</figcaption>
+</figure>
+
+<script>
+	const blocks = document.querySelectorAll<HTMLElement>('[data-vt]');
+
+	blocks.forEach((block) => {
+		const media = block.querySelector<HTMLElement>('.vt__media');
+		if (!media) return;
+
+		if (block.dataset.kind === 'file') {
+			const video = block.querySelector<HTMLVideoElement>('.vt__video');
+			const play = block.querySelector<HTMLButtonElement>('.vt__play');
+			if (!video || !play) return;
+
+			// Swap the browser's default controls for the branded play button until first play
+			video.controls = false;
+			play.hidden = false;
+
+			play.addEventListener('click', () => {
+				play.hidden = true;
+				block.classList.add('is-playing');
+				video.controls = true;
+				video.play().catch(() => {
+					// Autoplay refused or file missing: leave the native controls so the visitor can still press play
+				});
+				video.focus();
+			});
+
+			// One video at a time
+			video.addEventListener('play', () => {
+				document.querySelectorAll<HTMLVideoElement>('.vt__video').forEach((other) => {
+					if (other !== video) other.pause();
+				});
+			});
+			return;
+		}
+
+		// YouTube / Vimeo: replace the poster link with the player on click
+		const link = block.querySelector<HTMLAnchorElement>('.vt__play--embed');
+		if (!link) return;
+		link.addEventListener('click', (event) => {
+			const embed = link.dataset.embed;
+			if (!embed) return;
+			event.preventDefault();
+			const frame = document.createElement('iframe');
+			frame.src = embed;
+			frame.title = link.getAttribute('aria-label')?.replace('Play video: ', 'Video: ') ?? 'Video testimonial';
+			frame.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media';
+			frame.allowFullscreen = true;
+			frame.className = 'vt__frame';
+			block.classList.add('is-playing');
+			link.replaceWith(frame);
+			block.querySelector('.vt__duration')?.remove();
+			frame.focus();
+		});
+	});
+</script>
+
+<style>
+	.vt {
+		margin: 0;
+		display: grid;
+		gap: 3rem;
+		align-items: center;
+	}
+
+	/* ══════ MEDIA ══════ */
+	.vt__media {
+		position: relative;
+		width: 100%;
+		background: #000;
+		border-radius: 20px;
+		overflow: hidden;
+	}
+	.vt__video,
+	.vt__poster,
+	.vt :global(.vt__frame) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		border: 0;
+		border-radius: 0;
+		display: block;
+	}
+	.vt__video { object-fit: contain; background: #000; }
+	.vt__poster { object-fit: cover; }
+
+	/* The whole frame is the play target */
+	.vt__play {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: transparent;
+		border: 0;
+		padding: 0;
+		cursor: pointer;
+	}
+	.vt__play[hidden] { display: none; }
+	.vt__play::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.05) 55%);
+		transition: opacity var(--transition-fast);
+	}
+	/* Same offset-shadow treatment as the site's buttons */
+	.vt__play-icon {
+		position: relative;
+		width: 76px;
+		height: 76px;
+		border-radius: 50%;
+		background: #FF7A7A;
+		border: 2px solid #000;
+		box-shadow: 4px 4px 0 #000;
+		transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+		            box-shadow 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+		            background var(--transition-fast);
+	}
+	.vt__play-icon::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 54%;
+		transform: translate(-50%, -50%);
+		border-style: solid;
+		border-width: 13px 0 13px 21px;
+		border-color: transparent transparent transparent #1A1A1A;
+	}
+	.vt__play:hover .vt__play-icon {
+		transform: translate(-2px, -2px);
+		box-shadow: 6px 6px 0 #000;
+		background: #ff9d9d;
+	}
+	.vt__play:focus-visible {
+		outline: 3px solid var(--accent-primary);
+		outline-offset: -3px;
+	}
+	.vt__duration {
+		position: absolute;
+		left: 0.9rem;
+		bottom: 0.9rem;
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		font-weight: 700;
+		letter-spacing: 0.04em;
+		color: #fff;
+		background: rgba(0, 0, 0, 0.6);
+		padding: 0.25rem 0.55rem;
+		border-radius: 999px;
+		pointer-events: none;
+	}
+	.vt.is-playing .vt__duration { display: none; }
+
+	/* ══════ TEXT ══════ */
+	.vt__body {
+		display: flex;
+		flex-direction: column;
+		gap: 1.1rem;
+		min-width: 0;
+	}
+	.vt__eyebrow {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent-primary);
+	}
+	.vt__quote {
+		font-family: var(--font-display);
+		font-weight: 800;
+		line-height: 1.2;
+		letter-spacing: -0.02em;
+		margin: 0;
+		text-wrap: balance;
+	}
+	.vt__who {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		font-size: 0.9rem;
+	}
+	.vt__who strong { font-size: 1rem; font-weight: 800; }
+
+	/* ══════ BAND: the dark feature block ══════ */
+	.vt--band {
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		background: var(--bg-dark);
+		border-radius: 44px;
+		padding: 2.75rem;
+	}
+	.vt--band.vt--portrait { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+	.vt--band .vt__media { border: 1px solid rgba(255, 255, 255, 0.14); }
+	.vt--band .vt__quote {
+		font-size: clamp(1.35rem, 2.3vw, 2rem);
+		color: var(--text-on-dark);
+	}
+	.vt--band .vt__who strong { color: var(--text-on-dark); }
+	.vt--band .vt__who span { color: rgba(249, 247, 242, 0.65); }
+	.vt--band .vt__who {
+		padding-top: 1.1rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.14);
+	}
+
+	/* ══════ CARD: light card for a grid of several ══════ */
+	.vt--card {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+		align-items: start;
+		background: var(--bg-secondary);
+		border: 1.5px solid #e5e7eb;
+		border-radius: 20px;
+		overflow: hidden;
+	}
+	.vt--card .vt__media { border-radius: 0; }
+	/* In a grid, a phone-shaped clip would tower over its neighbours. Give it a squarer
+	   window instead; the video itself is never cropped, it sits centred on black. */
+	.vt--card.vt--portrait .vt__media { aspect-ratio: 4 / 5 !important; }
+	.vt--card.vt--portrait .vt__poster { object-fit: contain; }
+	.vt--card .vt__body { padding: 1.4rem 1.5rem 1.5rem; gap: 0.85rem; }
+	.vt--card .vt__eyebrow { display: none; }
+	.vt--card .vt__quote { font-size: 1.05rem; line-height: 1.35; color: var(--text-primary); }
+	.vt--card .vt__who strong { color: var(--text-primary); }
+	.vt--card .vt__who span { color: #6b7280; }
+	.vt--card .vt__play-icon { width: 60px; height: 60px; }
+	.vt--card .vt__play-icon::after { border-width: 10px 0 10px 16px; }
+
+	/* ══════ RESPONSIVE ══════ */
+	@media (max-width: 900px) {
+		.vt--band,
+		.vt--band.vt--portrait {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1.75rem;
+			padding: 1.25rem 1.25rem 2rem;
+			border-radius: 28px;
+		}
+		/* A portrait clip shouldn't fill a whole phone screen */
+		.vt--band.vt--portrait .vt__media { max-width: 300px; margin: 0 auto; }
+		.vt--band .vt__body { padding: 0 0.4rem; }
+		.vt__play-icon { width: 64px; height: 64px; }
+		.vt__play-icon::after { border-width: 11px 0 11px 18px; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.vt__play-icon { transition: none; }
+	}
+</style>

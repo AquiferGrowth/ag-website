@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SlackQuote from '../components/SlackQuote.astro';
+import VideoTestimonials from '../components/VideoTestimonials.astro';
+import { getVideoTestimonials, videoStructuredData } from '../lib/videoTestimonials';
 import testimonialsData from '../data/testimonials.json';
 import clientIndustries from '../data/clientIndustries.json';
 
@@ -59,12 +61,21 @@ const WALL_COLS = 3;
 const wallColumns = Array.from({ length: WALL_COLS }, (_, c) =>
 	wall.map((t, i) => ({ t, i })).filter(({ i }) => i % WALL_COLS === c),
 );
+
+// Video testimonials (src/data/videoTestimonials.json). Empty until one is published.
+const videos = getVideoTestimonials();
+const videoSchemas = videos
+	.map((v) => videoStructuredData(v, Astro.site ?? 'https://www.aquifergrowth.com'))
+	.filter(Boolean);
 ---
 
 <Layout
 	title="Client Testimonials | Aquifer Growth"
 	description="Real messages from Aquifer Growth clients, pulled from our shared Slack channels. See what founders say about having us run their operations."
 >
+	{videoSchemas.map((schema) => (
+		<script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+	))}
 	<Header />
 	<main>
 
@@ -90,6 +101,17 @@ const wallColumns = Array.from({ length: WALL_COLS }, (_, c) =>
 				<p class="tm-hero__note">Shared with permission. Messages, companies and timestamps are real. Last names are shortened for privacy, and anything we trimmed is marked […].</p>
 			</div>
 		</section>
+
+		<!-- ═══════════════════════════════════════════ -->
+		<!-- VIDEO (hidden until a video is published)   -->
+		<!-- ═══════════════════════════════════════════ -->
+		{videos.length > 0 && (
+			<section class="tm-section tm-section--video">
+				<div class="container">
+					<VideoTestimonials />
+				</div>
+			</section>
+		)}
 
 		<!-- ═══════════════════════════════════════════ -->
 		<!-- FEATURED                                    -->
@@ -450,6 +472,7 @@ const wallColumns = Array.from({ length: WALL_COLS }, (_, c) =>
 		padding: 2.5rem 0;
 		position: relative;
 	}
+	.tm-section--video { padding-top: 0.5rem; }
 	.tm-sheet {
 		background: #F3F0E9;
 		border-radius: 44px;

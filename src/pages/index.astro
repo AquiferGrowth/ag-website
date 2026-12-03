@@ -3,11 +3,16 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ParticleBackground from '../components/ParticleBackground.astro';
+import VideoTestimonials from '../components/VideoTestimonials.astro';
+import { getVideoTestimonials } from '../lib/videoTestimonials';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 import { getCollection } from 'astro:content';
 
 const testimonials = (await getCollection('testimonials'))
   .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
+
+// Lead video testimonial for the social proof section (src/data/videoTestimonials.json)
+const hasHomeVideo = getVideoTestimonials({ homepageOnly: true }).length > 0;
 
 const allCaseStudies = await getCollection('caseStudies');
 const featuredCase = allCaseStudies.find(c => c.data.featured);
@@ -895,6 +900,12 @@ const otherCases = allCaseStudies.filter(c => c.slug !== featuredCase?.slug);
 					<div class="badge">Social Proof</div>
 					<h2>Trusted by <span class="text-gradient">Modern Operators</span></h2>
 				</div>
+				{/* Lead video testimonial. Hidden until one is published in src/data/videoTestimonials.json */}
+				{hasHomeVideo && (
+					<div class="testimonials-video">
+						<VideoTestimonials homepageOnly limit={1} />
+					</div>
+				)}
 				<div class="testimonials-grid" id="testimonials-grid">
 					{testimonials.map((t, i) => {
 						const quote = t.data.quote;
@@ -4276,6 +4287,7 @@ const otherCases = allCaseStudies.filter(c => c.slug !== featuredCase?.slug);
 		width: 100%;
 	}
 
+	.testimonials-video { margin-top: 2.5rem; }
 	.testimonials-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);

@@ -1,0 +1,52 @@
+---
+import VideoTestimonial from './VideoTestimonial.astro';
+import { getVideoTestimonials } from '../lib/videoTestimonials';
+
+// Drop-in section: the first video is the dark feature block, any further ones sit in a
+// grid of cards underneath. Renders nothing at all until a video is published, so it is
+// safe to leave in place on a page.
+
+interface Props {
+	/** Only entries flagged showOnHomepage */
+	homepageOnly?: boolean;
+	/** Show at most this many (the homepage shows just the lead video) */
+	limit?: number;
+}
+
+const { homepageOnly = false, limit } = Astro.props;
+const videos = getVideoTestimonials({ homepageOnly }).slice(0, limit);
+const [lead, ...rest] = videos;
+---
+
+{lead && (
+	<div class="vts">
+		<VideoTestimonial entry={lead} variant="band" />
+		{rest.length > 0 && (
+			<div class="vts__grid">
+				{rest.map((entry) => (
+					<VideoTestimonial entry={entry} variant="card" />
+				))}
+			</div>
+		)}
+	</div>
+)}
+
+<style>
+	.vts {
+		display: flex;
+		flex-direction: column;
+		gap: 1.25rem;
+	}
+	.vts__grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.25rem;
+		align-items: start;
+	}
+	@media (max-width: 960px) {
+		.vts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+	@media (max-width: 640px) {
+		.vts__grid { grid-template-columns: minmax(0, 1fr); }
+	}
+</style>

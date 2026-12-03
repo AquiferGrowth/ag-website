@@ -83,3 +83,28 @@ Until `RESEND_API_KEY` (or the webhook) is set, the form shows an error and offe
 **Lead log.** `integrations/referral-log.gs` is the Google Apps Script behind the sheet. It is pasted into the sheet under Extensions, then Apps Script, and deployed as a web app (execute as you, access for anyone). The AquiferCFO Webflow site posts to the same URL and lands on its own tab. After editing the script, create a new deployment version or the old code keeps running.
 
 A successful submission answers with the state of each channel, for example `{"ok":true,"email":"ok","sheet":"ok"}`. `off` means that channel is not configured and `failed` means it was tried and did not work.
+
+## Video testimonials
+
+Video testimonials are driven by one file, `src/data/videoTestimonials.json`. The section is already placed on `/testimonials` (directly under the hero) and in the homepage "Trusted by Modern Operators" section, and it renders nothing until an entry is published.
+
+To add a video:
+
+1. Put the video and a poster image in `public/videos/`, for example `public/videos/client-name.mp4` and `public/videos/client-name.jpg`. Keep each file under 25 MB, which is Cloudflare's limit per file. For anything larger, host it on YouTube or Vimeo and use that link instead.
+2. Copy the template entry in `src/data/videoTestimonials.json`, fill it in, and set `"published": true`.
+
+| Field | Required | Notes |
+|---|---|---|
+| `id` | yes | Any unique label. |
+| `published` | yes | `true` to show it. Entries without a `video` never show. |
+| `name`, `role`, `company` | name only | Shown beside the video. |
+| `quote` | yes | One or two sentences pulled from the video. |
+| `video` | yes | A path such as `/videos/client-name.mp4`, or a YouTube or Vimeo link. |
+| `poster` | recommended | Still frame shown before play. YouTube links fall back to YouTube's thumbnail. |
+| `aspect` | no | `16:9` (default), `9:16` for a phone recording, `1:1` or `4:5`. |
+| `duration` | no | Shown on the poster, for example `1:24`. |
+| `captions` | no | A `.vtt` captions file for self-hosted video. |
+| `date` | no | `YYYY-MM-DD`. With a poster, it also publishes video details to search engines. |
+| `showOnHomepage` | no | `true` to also show it on the homepage. |
+
+The first published entry is the large dark feature block. Any further entries appear as cards in a grid beneath it on `/testimonials`. The homepage only ever shows the first one flagged for it.
