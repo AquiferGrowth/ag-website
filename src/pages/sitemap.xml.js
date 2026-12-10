@@ -6,11 +6,12 @@ export async function GET(context) {
 
   const posts = await getCollection('blog');
   const caseStudies = await getCollection('caseStudies');
+  const team = await getCollection('team');
 
+  // '/about' is left out until the page has real copy (it redirects home for now).
   const staticPages = [
     '',
     '/blog',
-    '/about',
     '/contact',
     '/design-and-dev',
     '/supply-chain-operations',
@@ -19,7 +20,8 @@ export async function GET(context) {
     '/healthcare',
     '/field-services',
     '/ai-seo',
-    '/team',
+    // Listed only once src/content/team has entries; until then /team redirects home.
+    ...(team.length > 0 ? ['/team'] : []),
     '/case-studies',
     '/testimonials',
     '/industries/ecommerce-and-retail',

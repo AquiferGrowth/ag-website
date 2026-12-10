@@ -8,6 +8,11 @@ import { SITE_TITLE } from '../../consts';
 const members = (await getCollection('team')).sort(
   (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)
 );
+
+// No profiles in src/content/team yet: send visitors to the homepage instead of
+// an empty grid (the redirect page is noindex). The page goes live, and into
+// sitemap.xml, as soon as the collection has an entry.
+if (members.length === 0) return Astro.redirect('/');
 ---
 
 <Layout title="Our Team | AquiferGrowth" description="Meet the AquiferGrowth team — a focused group of operators and engineers building AI systems that run modern businesses autonomously.">
